@@ -13,7 +13,7 @@ d table. This enables one to more easily narrate the variable selection process.
 d {cmd:grpvars} also maintains $refcat global macro if {opt title} option is
 d specified, to be used in {help estout##refcat:estout}.
 d
-d Distribution-Date: 20211224
+d Distribution-Date: 20261230
 d
 d Author: Gorkem Aksaray, Trinity College Dublin
 d Support: aksarayg@tcd.ie

@@ -1,7 +1,22 @@
-*! version 1.5  24dec2021  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.6  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *!
 *! Changelog
 *! ---------
+*!   [1.6]
+*!     - Factor levels are now stored as typed (e.g., 1.x rather than i1.x), so
+*!       that they match coefficient names in estimation tables.
+*!     - Removing all variables of a group caused an error and left the group in
+*!       $vargroups. The group is now dropped.
+*!     - 'keep' could delete the title of a group that was kept. It also failed
+*!       to drop groups whose names were part of the name of a kept group.
+*!     - 'vl' stopped after the first labeled variable list.
+*!     - 'add' refused variables whose names were part of the name of a variable
+*!       already in the group.
+*!     - Titles including special characters could not be updated.
+*!     - Titles are now tracked by group, so groups that share the same first
+*!       variable no longer interfere with each other's titles.
+*!     - italic and bold options now work with html option.
+*!     - Now requires Stata 13 (Stata 16 for 'vl').
 *!   [1.5]
 *!     - Added 'vl' subcommand.
 *!     - 'dir' subcommand now returns the list and number of variable groups.
@@ -15,7 +30,7 @@
 
 capture program drop grpvars
 program grpvars
-    version 12
+    version 13
     
     #delimit ;
     syntax
@@ -72,34 +87,38 @@ program grpvars
             noi di as err "option {bf:title} not allowed"
             exit 198
         }
+        if c(stata_version) < 16 {
+            noi di as err "{bf:grpvars vl} requires Stata 16 or newer"
+            exit 9
+        }
         if `"`_dta[_vlusernames_desc]'"' == "" {
             noi di as err "no {bf:vl} titles found"
             exit 198
         }
         qui vl dir
         foreach vlusername in `r(vlusernames)' {
-            if strpos(`"`_dta[_vlusernames_desc]'"', "`vlusername'") == 0 {
-                local vlvars "${`vlusername'}"
-                cap grpvars drop, name(`vlusername')
-                grpvars `vlvars', name(`vlusername')
+            local vlvars "${`vlusername'}"
+            if "`vlvars'" == "" {
                 continue
             }
+            
+            // find the label, if any
+            local vltitle
             tokenize `"`_dta[_vlusernames_desc]'"'
             while "`1'" != "" {
-                local vlname "`1'"
-                local vldesc "`2'"
-                local vlvars "${`vlname'}"
-                if "`vlusername'" == "`vlname'" {
-                    cap grpvars drop, name(`vlname')
-                    grpvars `vlvars', name(`vlname') title("`vldesc'") ///
-                                      p(`prefix') s(`suffix')          ///
-                                      `latex' `tex' `html'             ///
-                                      `italic' `bold' em(`emspace')
+                if "`1'" == "`vlusername'" {
+                    local vltitle "`2'"
                 }
                 macro shift 2
             }
-            exit
+            
+            cap grpvars drop, name(`vlusername')
+            grpvars `vlvars', name(`vlusername') title("`vltitle'") ///
+                              p(`prefix') s(`suffix')               ///
+                              `latex' `tex' `html'                  ///
+                              `italic' `bold' em(`emspace')
         }
+        exit
     }
     
     // open group(s)
@@ -110,10 +129,12 @@ program grpvars
         local grouplist $vargroups
     }
     
-    // collect pre-edit group properties
-    foreach group of local grouplist {
-        local prevarcount_`group' = wordcount("${`group'}")
-        local prefirstvar_`group' = word("${`group'}", 1)
+    // collect pre-edit first variables
+    local pregroups `grouplist' $vargroups
+    local i 0
+    foreach group of local pregroups {
+        local ++i
+        local prefirstvar`i' = word("${`group'}", 1)
     }
     
     // make or edit group(s)
@@ -122,13 +143,32 @@ program grpvars
         _groupList, name(`name')
     }
     if inlist("`fn'", "add", "remove", "replace") {
+        
+        // factor levels might be stored as i1.x if group was defined elsewhere
+        foreach group of local grouplist {
+            _getLevels ${`group'}
+            global `group' `r(varlist)'
+        }
+        
         if "`name'" != "" {
             _group`Fn' `varlist', name(`name')
-            _groupList, name(`name')
         }
         else {
             _group`Fn' `varlist'
-            _groupList
+        }
+        
+        // list group(s), except those that are now empty
+        local nonempty
+        foreach group of local grouplist {
+            if "${`group'}" != "" {
+                local nonempty `nonempty' `group'
+            }
+            else {
+                di as txt "(note: group {bf:`group'} is now empty and is dropped)"
+            }
+        }
+        if "`nonempty'" != "" {
+            _groupList, name(`nonempty')
         }
     }
     if "`fn'" == "list" {
@@ -163,7 +203,7 @@ program grpvars
             exit 101
         }
         _groupKeep, name(`name')
-        local grouplist = r(droplist)
+        local grouplist `r(droplist)'
     }
     if "`fn'" == "clear" {
         if "`varlist'" != "" {
@@ -190,73 +230,41 @@ program grpvars
         exit
     }
     
+    // format title
+    if "`title'" != "" {
+        _makePrefixSuffix, `tex' `latex' `html' `italic' `bold' emspace(`emspace')
+        local reftitle "`r(prefix)'`prefix'`title'`suffix'`r(suffix)'"
+    }
+    
     // update group(s)
     foreach group of local grouplist {
         
-        // collect post-edit group properties
-        local postvarcount = wordcount("${`group'}")
+        local i : list posof "`group'" in pregroups
+        local prefirstvar `prefirstvar`i''
         local postfirstvar = word("${`group'}", 1)
         
-        *if post-edit group is empty;
-        if `postvarcount' == 0 {
+        * if post-edit group is empty;
+        if "`postfirstvar'" == "" {
             
             // drop group
             macro drop `group'
             
             // remove group from group list
             global vargroups = trim(stritrim(subinword("$vargroups", "`group'", "", .)))
-            
-            // remove group from reference categories
-            global refcat = trim(stritrim(regexr(`"$refcat"', `"`prefirstvar_`group'' ["][^"]+["]"', "")))
         }
         
         * if post-edit group is not empty;
-        else if `postvarcount' > 0 {
+        else {
             
             // add group to group list
-            if "$vargroups" == "" {
-                global vargroups `group'
+            local vargroups $vargroups
+            if !`: list group in vargroups' {
+                global vargroups `vargroups' `group'
             }
-            else {
-                if trim(subinword("$vargroups", "`group'", "", .)) == trim("$vargroups") {
-                    global vargroups $vargroups `group'
-                }
-            }
-            
-            // add group to reference categories
-            if "`title'" != "" {
-                _makePrefixSuffix, `tex' `latex' `html' `italic' `bold' emspace(`emspace')
-                local reftitle `postfirstvar' "`r(prefix)'`prefix'`title'`suffix'`r(suffix)'"
-                
-                * if new group;
-                if "`prefirstvar_`group''" == "" {
-                    local refcat $refcat `reftitle'
-                }
-                
-                * if existing group;
-                if "`prefirstvar_`group''" != "" {
-                    if `"$refcat"' != "" & regexm(`"$refcat"', `"(`prefirstvar_`group'' ["][^"]+["])"') == 1 {
-                        local refcat = regexr(`"$refcat"', regexs(1), `"`reftitle'"')
-                    }
-                    else {
-                        local refcat $refcat `reftitle'
-                    }
-                }
-            }
-            else if "`title'" == "" {
-                
-                * if new group;
-                if "`prefirstvar_`group''" == "" {
-                    local refcat $refcat
-                }
-                
-                * if existing group;
-                if "`prefirstvar_`group''" != "" {
-                    local refcat = subinword(`"$refcat"', "`prefirstvar_`group''", "`postfirstvar'", .)
-                }
-            }
-            global refcat = trim(stritrim(`"`refcat'"'))
         }
+        
+        // update reference categories
+        _updateRefcat "`group'" "`prefirstvar'" "`postfirstvar'" `"`reftitle'"'
         *macro list `group'
     }
     
@@ -268,12 +276,16 @@ capture program drop _groupMake
 program _groupMake
     syntax varlist(min=1 fv ts), name(name local)
     
-    global `name' `varlist'
+    _getLevels `varlist'
+    global `name' `r(varlist)'
 end
 
 capture program drop _groupAdd
 program _groupAdd
     syntax varlist(min=1 fv ts) [, name(namelist local)]
+    
+    _getLevels `varlist'
+    local varlist `r(varlist)'
     
     if "`name'" != "" {
         local grouplist `name'
@@ -285,7 +297,8 @@ program _groupAdd
     foreach group of local grouplist {
         _checkifGroupExists `group', break
         foreach var of local varlist {
-            if strpos("${`group'}", "`var'") != 0 {
+            local groupvars ${`group'}
+            if `: list var in groupvars' {
                 di as err "variable {bf:`var'} is already in group {bf:`group'}"
                 continue
             }
@@ -297,6 +310,9 @@ end
 capture program drop _groupRemove
 program _groupRemove
     syntax varlist(min=1 fv ts) [, name(namelist local)]
+    
+    _getLevels `varlist'
+    local varlist `r(varlist)'
     
     if "`name'" != "" {
         local grouplist `name'
@@ -415,7 +431,7 @@ program _groupKeep, rclass
     }
     
     foreach group of global vargroups {
-        if strpos("`grouplist'", "`group'") == 0 {
+        if !`: list group in grouplist' {
             global `group'
             local droplist "`droplist' `group'"
         }
@@ -431,6 +447,7 @@ program _groupClear
     }
     macro drop vargroups
     macro drop refcat
+    macro drop refcat_groups
 end
 
 capture program drop _groupDir
@@ -481,12 +498,113 @@ program _makePrefixSuffix, rclass
         }
     }
     
+    // html mode
+    else if "`html'" != "" {
+        if "`italic'" != "" {
+            local prefix <i>`prefix'
+            local suffix `suffix'</i>
+        }
+        if "`bold'" != "" {
+            local prefix <b>`prefix'
+            local suffix `suffix'</b>
+        }
+    }
+    
     return local prefix "`prefix'"
     return local suffix "`suffix'"
+end
+
+capture program drop _updateRefcat
+program _updateRefcat
+    args group prefirstvar postfirstvar title
+    
+    // refcat consists of pairs of first variable and title. refcat_groups
+    // includes the group each pair belongs to, in the same order.
+    
+    // split refcat into pairs
+    local rest : copy global refcat
+    local n 0
+    while `"`rest'"' != "" {
+        gettoken var rest : rest
+        gettoken ttl rest : rest
+        if `"`var'"' == "" {
+            continue, break
+        }
+        local ++n
+        local var`n' `"`var'"'
+        
+        // use compound quotes only if title itself includes quotes
+        if strpos(`"`ttl'"', char(34)) == 0 {
+            local ttl`n' `""`ttl'""'
+        }
+        else {
+            local ttl`n' `"`"`ttl'"'"'
+        }
+    }
+    
+    // if refcat was modified elsewhere, groups are unknown (.)
+    local owners $refcat_groups
+    if `: word count `owners'' != `n' {
+        local owners
+        forvalues i = 1/`n' {
+            local owners `owners' .
+        }
+    }
+    
+    // find the pair of the group
+    local match 0
+    foreach owner in `group' . {
+        forvalues i = 1/`n' {
+            if `match' == 0                             ///
+             & "`: word `i' of `owners''" == "`owner'"  ///
+             & `"`var`i''"' == "`prefirstvar'" {
+                local match `i'
+            }
+        }
+    }
+    
+    // rebuild refcat
+    local newrefcat
+    local newowners
+    forvalues i = 1/`n' {
+        local owner : word `i' of `owners'
+        if `i' == `match' {
+            if "`postfirstvar'" == "" {
+                continue
+            }
+            local owner `group'
+            local var`i' `postfirstvar'
+            if `"`title'"' != "" {
+                local ttl`i' `""`title'""'
+            }
+        }
+        local newrefcat `"`newrefcat' `var`i'' `ttl`i''"'
+        local newowners `newowners' `owner'
+    }
+    if `match' == 0 & "`postfirstvar'" != "" & `"`title'"' != "" {
+        local newrefcat `"`newrefcat' `postfirstvar' "`title'""'
+        local newowners `newowners' `group'
+    }
+    
+    global refcat = trim(`"`newrefcat'"')
+    global refcat_groups `newowners'
 end
 
 capture program drop _getVarlist
 program _getVarlist, rclass
     syntax varlist(min=1 fv ts)
+    _getLevels `varlist'
+    return local varlist "`r(varlist)'"
+end
+
+capture program drop _getLevels
+program _getLevels, rclass
+    
+    // syntax turns 1.x into i1.x, whereas the coefficient is named 1.x;
+    // a variable name is never followed by a period, so only operators change
+    local varlist `0'
+    while regexm("`varlist'", "i([0-9]+[a-z]*)\.") {
+        local varlist = subinstr("`varlist'", regexs(0), regexs(1) + ".", .)
+    }
     return local varlist "`varlist'"
 end

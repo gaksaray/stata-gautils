@@ -1,5 +1,5 @@
 {smcl}
-{* version 1.5  24dec2021  Gorkem Aksaray <aksarayg@tcd.ie>}{...}
+{* version 1.6  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>}{...}
 {viewerjumpto "Syntax" "grpvars##syntax"}{...}
 {viewerjumpto "Description" "grpvars##description"}{...}
 {viewerjumpto "Options" "grpvars##options"}{...}
@@ -34,8 +34,11 @@
 {help grpvars##option_table:{it:refcat_options}}]
 
 {p 8 16 2}
-{cmd:grpvars list}|{cmd:drop}|{cmd:keep}
+{cmd:grpvars list}|{cmd:drop}
 [{cmd:,} {opt name(grpname)}]
+
+{p 8 16 2}
+{cmd:grpvars keep}{cmd:,} {opt name(grpname)}
 
 {p 8 16 2}
 {cmd: grpvars dir}
@@ -87,6 +90,7 @@ option is required.
 
 {pstd}
 {cmd:grpvars add}|{cmd:remove} adds or removes {it:varlist} to/from the variable group specified by the {opt name} option (or all groups if {opt name} is not specified).
+A group is dropped if all of its variables are removed.
 
 {pstd}
 {cmd:grpvars replace} replaces either a variable, or a sequence of multiple
@@ -113,10 +117,11 @@ drops the rest of the groups.
 {pstd}
 {cmd:grpvars vl} picks up all user-defined variable lists saved by the
 {help vl} command as variable groups.
-It clears all previously saved variable groups,
-goes through each variable list defined by {cmd:vl},
+It goes through each variable list defined by {cmd:vl},
 saves their labels as titles (defined by {help vl label}),
-and reformats all titles according to {it:refcat_options}.
+and formats these titles according to {it:refcat_options}.
+Existing variable groups with the same name are replaced; other variable groups
+are left unchanged.
 Needless to say, {cmd:vl set} or {cmd:vl rebuild} must be run before running
 {cmd: grpvars vl}, and the user-defined variable lists must be labeled.
 
@@ -140,7 +145,7 @@ and thus have no functionality if {opt title} is not specified.
 beginning of title.
 
 {phang}
-{cmd:prefix(}{it:string}{cmd:)} specifies a prefix to be added at the
+{cmd:suffix(}{it:string}{cmd:)} specifies a suffix to be added at the
 end of title.
 
 {phang}
@@ -237,10 +242,11 @@ groups, {cmd:weight} and {cmd:length} would have been added to all of them.
 {title:Stored results}
 
 {pstd}
-{cmd:grpvars} maintains two global macros, in addition to those created for
+{cmd:grpvars} maintains three global macros, in addition to those created for
 inividual variable groups. {cmd:$vargroups} contains a list of all variable
 groups defined. {cmd:$refcat} contains the list of titles, if {opt title}
-option was set.
+option was set. {cmd:$refcat_groups}, for internal use, contains the names of the
+groups that the titles in {cmd:$refcat} belong to.
 
 {pstd}
 {cmd:grpvars list, name()} returns {cmd:r(varlist)} macro containing the collection
