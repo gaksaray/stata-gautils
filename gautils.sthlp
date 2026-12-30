@@ -39,6 +39,9 @@
 {help eps2pdf}: module to convert EPS files to PDF files
 
 {phang}
+{help erefcat}: module to move $refcat into and out of estimation results
+
+{phang}
 {stata which estadd_distinct:estadd_distinct}: module to add estout scalar for the number of distinct values
 
 {phang}

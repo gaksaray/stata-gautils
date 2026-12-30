@@ -1,0 +1,16 @@
+v 3
+d 'EREFCAT': module to move $refcat into and out of estimation results
+d
+d {cmd:erefcat} saves $refcat global macro, which includes the titles to be used
+d in refcat() option of {cmd:esttab} (or {cmd:estout}), in estimation results,
+d and returns it from active or stored estimation results. It is especially
+d useful when stored estimates are saved to disk and tabulated later. It
+d complements {cmd:grpvars}, which can be used to maintain $refcat.
+d
+d Distribution-Date: 20261230
+d
+d Author: Gorkem Aksaray, Trinity College Dublin
+d Support: aksarayg@tcd.ie
+d
+f erefcat.ado
+f erefcat.sthlp

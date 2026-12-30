@@ -24,6 +24,8 @@ f d/dummify.ado
 f d/dummify.sthlp
 f e/eps2pdf.ado
 f e/eps2pdf.sthlp
+f e/erefcat.ado
+f e/erefcat.sthlp
 f e/estadd_distinct.ado
 f e/estcorr.ado
 f f/fragtextab.ado
