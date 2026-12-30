@@ -15,11 +15,11 @@ Number of unique values of mpg is 21
 ```
 and saves:
 ```
-macros:
-         r(r_foreign1) : "13"
-         r(N_foreign1) : "22"
-         r(r_foreign0) : "17"
-         r(N_foreign0) : "52"
-                  r(r) : "21"
-                  r(N) : "74"
+scalars:
+              r(r_by1) =  13
+              r(N_by1) =  22
+              r(r_by0) =  17
+              r(N_by0) =  52
+                  r(r) =  21
+                  r(N) =  74
 ```
