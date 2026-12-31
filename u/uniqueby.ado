@@ -1,6 +1,10 @@
-*! version 1.3  05jun2026  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.3.1  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *!
 *! Changelog
+*!   [v1.3.1]
+*!     - Using quotes in if expression was causing an error. This is now fixed.
+*!     - compact option was ignored when by() variable is string. This is now
+*!       fixed.
 *!   [v1.3]
 *!     - Compound if expressions with | were causing error when combined with
 *!       the by() option. This is now fixed.
@@ -32,9 +36,9 @@ program uniqueby, rclass
         exit 198
     }
     
-    if "`if'" != "" {
-        local ifexp  " & (`if')"
-        local ifcond "if `if'"
+    if `"`if'"' != "" {
+        local ifexp  `" & (`if')"'
+        local ifcond `"if `if'"'
     }
     
     qui levelsof `varlist' `ifcond' `in'
@@ -83,6 +87,10 @@ program uniqueby, rclass
         if !_rc {
             foreach bylevel of local bylevels {
                 qui levelsof `varlist' if `by' == "`bylevel'" `ifexp' `in'
+                if "`compact'" != "" & `r(r)' == 0 {
+                    local omitted_msg "omitted_msg"
+                    continue
+                }
                 di as text %9.0f `r(r)' " unique values of {bf:`varlist'} if {bf:`by'} = `bylevel'"
             }
         }
