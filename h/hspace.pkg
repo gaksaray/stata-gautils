@@ -6,9 +6,14 @@ d This is useful when labels are used in posting LaTeX tables and you want to
 d create a visual hierarchy (for example when using with {cmd:estout}'s refcat
 d option) by moving some of variables horizontally.
 d
-d Distribution-Date: 20210712
+d KW: LaTeX
+d KW: variable labels
+d KW: value labels
+d
+d Distribution-Date: 20261230
 d
 d Author: Gorkem Aksaray, Trinity College Dublin
 d Support: aksarayg@tcd.ie
 d
 f hspace.ado
+f hspace.sthlp

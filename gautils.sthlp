@@ -66,7 +66,7 @@
 {help grpvars}: module to create and manage variable groups
 
 {phang}
-{stata which hspace:hspace}: module to add LaTeX horizontal spaces to variable and value labels
+{help hspace}: module to add LaTeX horizontal spaces to variable and value labels
 
 {phang}
 {stata which labado:labado}: module to save variable labels as an ado program

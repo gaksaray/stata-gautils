@@ -1,22 +1,14 @@
-*! version 1.0  12jul2021  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.0.1  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *! Add LaTeX horizontal spaces to variable and value labels
-*! 
-*! Syntax
-*! ------
-*!   hspace       [varlist] [, em(real)]
-*!   
-*!   hspace drop  [varlist]
 *!
-*! Examples
-*! --------
-*!  sysuse auto, clear
-*!  hspace                      // adds all labels \hspace{1em}
-*!  hspace drop                 // drops all \hspace{1em}s
-*!  hspace make-turn, em(1.25)  // adds \hspace{1.25em} too all specified labels
-*!  hspace rep78-trunk, em(1.5) // changes specified labels to \hspace{1.5em}
-*!  hspace drop length-turn     // drops \hspace{}s from specified labels
-*!  hspace foreign              // notice the value label as well!
-*!  hspace drop _all            // _all is assumed if varlist is empty
+*! Changelog
+*! ---------
+*!   [1.0.1]
+*!     - Bug fix: values without a label were given one.
+*!     - Bug fix: variables without a label were left with only a space. Their
+*!       names are now used instead.
+*!   [1.0]
+*!     - Initial release.
 
 capture program drop hspace
 program hspace
@@ -64,6 +56,7 @@ program define _hspaceOn
     
     // Add \hspace{`em'em} to variable label
     local varlab "`: variable label `varlist''"
+    if `"`varlab'"' == "" local varlab "`varlist'"
     label variable `varlist' "\hspace{`em'em} `varlab'"
     
     // Add \hspace{`em'em} to value labels
@@ -71,7 +64,8 @@ program define _hspaceOn
     if "`vallab'" != "" {
         qui label list `vallab'
         forvalues i = `r(min)'/`r(max)' {
-            local vallab_i `: label `vallab' `i''
+            local vallab_i : label `vallab' `i', strict
+            if `"`vallab_i'"' == "" continue
             label define `vallab' `i' "\hspace{`em'em} `vallab_i'", modify
         }
     }
