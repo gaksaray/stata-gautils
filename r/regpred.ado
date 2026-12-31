@@ -1,40 +1,16 @@
-*! version 1.3  23mar2023  Gorkem Aksaray <aksarayg@tcd.ie>
-*! 
-*! Syntax
-*! ------
-*!   regpred, command(cmdspec) GENerate(newvar) [at(atspec) [at(atspec) [...]]] pred_opt
-*! 
-*!   where
-*!     cmdspec is an estimation command
-*!     atspec  is varname =exp [if] [in]
-*!   
-*!   at() option can be repeated.
-*! 
-*!   by prefix is allowed. If by is specified, each group will have its own
-*!   vector of estimation coefficients used in calculating predicted values.
-*! 
-*!   pred_opt specifies the option(s) to be specified with the predict command
-*!   to produce the predicted values.
-*! 
-*! Description
-*! -----------
-*!   regpred saves predicted values of an estimation model by group.
-*! 
-*! Example
-*! -------
-*!   sysuse auto, clear
-*!   regpred,                                                   ///
-*!      command(reg price rep78 headroom if trunk > 10, robust) ///
-*!      gen(yhat_base)
-*!   by foreign: regpred,                                       ///
-*!      command(reg price rep78 headroom, robust)               ///
-*!      gen(yhat_byf) at(headroom = 5)
-*!   bysort foreign mpg: regpred,                               ///
-*!      command(reg price rep78 headroom , robust)              ///
-*!      gen(yhat_byfm) at(headroom = 5)
-*! 
+*! version 1.3.1  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
+*! Save predicted values of an estimation model
+*!
 *! Changelog
 *! ---------
+*!   [1.3.1]
+*!     - Bug fix: if estimation command failed, at() option was changing the
+*!       original data. Now, regpred exits with an error message and leaves the
+*!       data unchanged.
+*!     - Bug fix: using quotes in at() option was causing an error.
+*!     - Bug fix: predict options were ignored when at() option was specified.
+*!     - at() option can now be repeated any number of times. Previously, those
+*!       after the fifth were ignored.
 *!   [1.3]
 *!     - regpred now allows options to be passed to predict command.
 *!       This can be used to produce, for example, residuals or linear
@@ -52,18 +28,26 @@ capture program drop regpred
 program define regpred, byable(recall, noheader) sortpreserve
     version 16
     syntax, command(string asis) GENerate(name) ///
-            [AT1(string) AT2(string) AT3(string) AT4(string) AT5(string) *]
+            [AT(string asis) *]
     marksample touse
+    
+    // collect repeated at() options
+    local k = 0
+    while `"`at'"' != "" {
+        local ++k
+        local at`k' `"`at'"'
+        local 0 `", `options'"'
+        syntax [, AT(string asis) *]
+    }
+    local predict_options `"`options'"'
     
     local cframe "`c(frame)'"
     
     if _byindex() == 1 {
         
-        foreach at in at1 at2 at3 at4 at5 {
-            if "``at''" != "" {
-                local 0 "``at''"
-                syntax varname(numeric) =exp [if] [in] [, NOPromote]
-            }
+        forvalues i = 1/`k' {
+            local 0 `"`at`i''"'
+            syntax varname(numeric) =exp [if] [in] [, NOPromote]
         }
         
         confirm new variable `generate'
@@ -74,32 +58,35 @@ program define regpred, byable(recall, noheader) sortpreserve
     generate `index' = _n
     
     quietly {
-        tempname frtouse
+        tempname frtouse est yhat
         frame put if `touse', into(`frtouse')
-        cwf `frtouse'
         
-        keep if `touse'
-        capture `command'
-        if _rc != 0 cwf `cframe'
-        if _rc == 2000 {
-            di "no observations"
-            exit 2000
-        }
-        if _rc == 2001 {
-            di "insufficient observations"
-            exit 2001
-        }
-        tempname est
-        generate `est' = cond(e(sample), 1, 0)
-        foreach at in at1 at2 at3 at4 at5 {
-            if "``at''" != "" {
-                replace ``at''
+        capture noisily quietly frame `frtouse' {
+            keep if `touse'
+            capture `command'
+            if _rc == 2000 {
+                di "no observations"
+                exit 2000
             }
+            if _rc == 2001 {
+                di "insufficient observations"
+                exit 2001
+            }
+            if _rc != 0 {
+                `command' // display the error message
+            }
+            generate `est' = cond(e(sample), 1, 0)
+            forvalues i = 1/`k' {
+                replace `at`i''
+            }
+            predict `yhat' if e(sample), `predict_options'
         }
-        tempname yhat
-        predict `yhat' if e(sample), `options'
+        if _rc != 0 {
+            local rc = _rc
+            if !inlist(`rc', 2000, 2001) drop `generate'
+            exit `rc'
+        }
         
-        cwf `cframe'
         frlink 1:1 `index', frame(`frtouse')
         frget `est' = `est', from(`frtouse')
         frget `yhat' = `yhat', from(`frtouse')

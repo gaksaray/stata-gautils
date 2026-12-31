@@ -52,6 +52,7 @@ f p/parsefile.sthlp
 f p/purge.ado
 f p/purge.sthlp
 f r/regpred.ado
+f r/regpred.sthlp
 f r/reshape2l.ado
 f r/reshape2l.sthlp
 F r/test.do
