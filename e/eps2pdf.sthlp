@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0  06feb2021}{...}
+{* *! version 1.0.1  30dec2026}{...}
 {viewerjumpto "Syntax" "eps2pdf##syntax"}{...}
 {viewerjumpto "Description" "eps2pdf##description"}{...}
 {viewerjumpto "Examples" "eps2pdf##examples"}{...}
@@ -25,11 +25,11 @@
 {title:Description}
 
 {pstd}
-{cmd:eps2pdf} is a utility routine that uses Windows shell to convert EPS files
+{cmd:eps2pdf} is a utility routine that uses the system shell to convert EPS files
 in the directory specified (relative or absolute) by the {opt directory}
 (or the working directory if not specified) option to PDF.
-It relies on LaTeX's eps2pdf script; therefore minimum LaTeX
-system must be installed on the computer.
+It relies on LaTeX's epstopdf script and Ghostscript; both must be installed
+and on the system path.
 
 
 {marker examples}{...}

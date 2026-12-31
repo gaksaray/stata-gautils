@@ -1,4 +1,4 @@
-*! version 1.0  06feb2021  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.0.1  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 
 capture program drop eps2pdf
 program eps2pdf
@@ -26,9 +26,18 @@ program eps2pdf
 		exit
 	}
 	
+	tempfile pdf
 	foreach file of local files {
 		local filename = subinstr("`file'", ".eps", "", .)
-		shell eps2pdf `filename'.eps --outfile=`filename'.pdf
+		shell epstopdf "`filename'.eps" --outfile="`pdf'"
+		capture copy "`pdf'" "`filename'.pdf", replace
+		if _rc {
+			di as err "could not create `filename'.pdf"
+			di as err "check that epstopdf and Ghostscript are installed and on the system path"
+			qui cd `"`initdir'"'
+			exit 601
+		}
+		erase "`pdf'"
 	}
 	
 	qui cd `"`initdir'"'
