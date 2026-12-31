@@ -1,30 +1,10 @@
-*! version 1.3  14oct2024  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.3.1  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *! Append frame(s) onto current frame
-*!
-*! Syntax
-*! ------
-*!   frappend frame_list
-*!
-*! Description
-*! -----------
-*!   frappend appends specified frames onto current frame.
-*!
-*! Example
-*! -------
-*!   frame create auto
-*!   frame auto: sysuse auto, clear
-*!
-*!   frame create auto2
-*!   frame auto2: sysuse auto2, clear
-*!
-*!   frame default: frappend auto auto2
-*!
-*! Remarks
-*! -------
-*!   frappend is inspired by https://www.statalist.org/forums/forum/general-stata-discussion/general/1505424-can-stata-16-frames-be-appended.
 *!
 *! Changelog
 *! ---------
+*!   [1.3.1]
+*!     - Bug fix: force option was always applied even if not specified.
 *!   [1.3]
 *!     - force option added.
 *!   [1.2]
@@ -56,7 +36,7 @@ program define frappend
             qui save "`to_be_appended'"
         }
         
-        append using "`to_be_appended'", force
+        append using "`to_be_appended'", `force'
     }
     
     if "`sortpreserve'" != "" & "`sortvars'" != "" {

@@ -51,7 +51,7 @@
 {help fragtextab}: module to fragmentize a LaTeX table
 
 {phang}
-{stata which frappend:frappend}: module to append frame(s) onto current frame
+{help frappend}: module to append frame(s) onto current frame
 
 {phang}
 {help frapply}: module to nondestructively apply command(s) to a frame

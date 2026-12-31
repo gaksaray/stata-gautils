@@ -3,9 +3,13 @@ d 'FRAPPEND': module to append frame(s) onto current frame
 d
 d {cmd:frappend} appends specified frames onto current frame.
 d
-d Distribution-Date: 20230516
+d KW: frames
+d KW: append
+d
+d Distribution-Date: 20261230
 d
 d Author: Gorkem Aksaray, Trinity College Dublin
 d Support: aksarayg@tcd.ie
 d
 f frappend.ado
+f frappend.sthlp
