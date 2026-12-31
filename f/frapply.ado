@@ -1,7 +1,10 @@
-*! version 1.1.7  23nov2024  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.1.8  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *!
 *! Changelog
 *! ---------
+*!   [1.1.8]
+*!     - Using stored results such as r(mean) in if expression was selecting
+*!       wrong observations. This is now fixed.
 *!   [1.1.7]
 *!     - Using quotes in if expression was causing an error. This is now fixed.
 *!   [1.1.6]
@@ -43,6 +46,8 @@ program define frapply, rclass
     else {
         gettoken colon command : command , parse(":")
     }
+    tempname rresults
+    _return hold `rresults'
     parse_prefix `prefix'
     local retlist "from if in intoname intoreplace intochange quietly"
     foreach ret of local retlist {
@@ -75,6 +80,7 @@ program define frapply, rclass
     tempname tempframe
     frame copy `cframe' `tempframe'
     frame `tempframe' {
+        _return restore `rresults'
         qui capture keep `in' `if'
         while `"`command'"' != "" {
             gettoken part command : command, parse("|")
