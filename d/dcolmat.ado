@@ -1,4 +1,4 @@
-*! version 1.0  28jul2021  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.0.1  31dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *! Returns maximum number of integer digits of numeric matrices
 *!
 *! Description
@@ -67,46 +67,53 @@ program _getIntegerDigits, rclass
         matrix `mat' = `matname'
     }
     
-    mata {
-        e = st_matrix("`mat'")'
-        
-        if ("`diagonal'" != "") {
-            e = diagonal(e)
-        }
-        
-        // grab sign of e
-        s = sign(e)
-        
-        // grab integer part of e
-        i = trunc(e) :* s
-        
-        // grab decimal part of e
-        d = abs(e) - abs(i)
-        if (sum(d) == 0) st_local("decimals", strofreal(0))
-        
-        // number of commas
-        if ("`comma'" == "nocomma") {
-            n_comma = 0
-        }
-        else {
-            n_comma = trunc(max(strlen(strofreal(i, "%999.0g"))) / 3 - epsilon(1))
-        }
-        
-        // nolz (no leading zeros)
-        if ("`lz'" == "nolz") {
-            i = 0 :/ i + i // converts nonzeros to 0 and zeros to missing
-        }
-        
-        i = subinstr(strofreal(s), "1", "") + strofreal(i)
-        
-        // max length including negative sign and commas
-        maxlen = max(strlen(subinstr(i, ".", ""))) + n_comma
-        
-        // save integer length of e()
-        st_local("integers", strofreal(maxlen))
-    }
+    mata: _integerDigits("`mat'", "`diagonal'", "`comma'", "`lz'")
     
     return scalar d = `integers'
+end
+
+capture mata: mata drop _integerDigits()
+mata:
+void _integerDigits(string scalar mat, string scalar diagonal,
+                    string scalar comma, string scalar lz)
+{
+    real matrix e, s, i
+    real scalar n_comma, maxlen
+    string matrix d
+    
+    e = st_matrix(mat)'
+    
+    if (diagonal != "") {
+        e = diagonal(e)
+    }
+    
+    // grab sign of e
+    s = sign(e)
+    
+    // grab integer part of e
+    i = trunc(e) :* s
+    
+    // number of commas
+    if (comma == "nocomma") {
+        n_comma = 0
+    }
+    else {
+        n_comma = floor((max(strlen(strofreal(i, "%21.0f"))) - 1) / 3)
+    }
+    
+    // nolz (no leading zeros)
+    if (lz == "nolz") {
+        i = 0 :/ i + i // converts nonzeros to 0 and zeros to missing
+    }
+    
+    d = (s :== -1) :* "-" + strofreal(i, "%21.0f")
+    
+    // max length including negative sign and commas
+    maxlen = max(strlen(subinstr(d, ".", ""))) + n_comma
+    
+    // save integer length of e()
+    st_local("integers", strofreal(maxlen))
+}
 end
 
 capture program drop _confirmMatScalar
