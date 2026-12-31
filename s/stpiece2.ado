@@ -1,4 +1,4 @@
-*! version 1.0.1  22apr2021  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.0.2  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *!
 *! Description
 *! -----------
@@ -15,7 +15,7 @@
 *!   generate n = _n
 *!   stset studytime, failure(died) id(n)
 *!   stpiece2, tp(0(10)40)
-*!   stpiece2 i.drug, tp(0(10)40) tv(age) preserve
+*!   stpiece2 i.drug, tp(0(10)40) tv(age) nopreserve
 *!   stpiece2 i.drug, tv(age) pre(4)
 *! 
 *! Acknowledgement
@@ -57,14 +57,21 @@ program stpiece2
     if "`tv'" != "" {
         foreach var of varlist `tv' {
             local stub = substr("`var'", 1, 4)
+            // use full name if first four letters are not unique in tv()
+            foreach var2 of varlist `tv' {
+                if "`var2'" != "`var'" & substr("`var2'", 1, 4) == "`stub'" {
+                    local stub "`var'"
+                }
+            }
             local j = 0
             while `j' < `i' {
                 local ++j
                 cap qui gen _`stub'_tp`j' = `var' * _tp`j'
+                if _rc qui replace _`stub'_tp`j' = `var' * _tp`j'
+                local tvlist `tvlist' _`stub'_tp`j'
             }
         }
-        qui ds _`stub'_tp*
-        local tvlist = r(varlist)
+        local tvlist : list uniq tvlist
     }
     
     streg `tplist' `tvlist' `varlist' `if' `in', nocons dist(e) `options'

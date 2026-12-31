@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.1  22apr2021}{...}
+{* *! version 1.0.2  30dec2026}{...}
 {viewerjumpto "Syntax" "stpiece2##syntax"}{...}
 {viewerjumpto "Description" "stpiece2##description"}{...}
 {viewerjumpto "Author" "stpiece2##author"}{...}
@@ -30,7 +30,7 @@
 {title:Description}
 
 {pstd}
-This is a modern rewriting of the {browse "https://ideas.repec.org/c/boc/bocode/s396801.html":stsplit} command by Jesper B. Sorensen with the same functionality while allowing factor variables to be used in {it: varlist}.
+This is a modern rewriting of the {browse "https://ideas.repec.org/c/boc/bocode/s396801.html":stpiece} command by Jesper B. Sorensen with the same functionality while allowing factor variables to be used in {it: varlist}.
 
 {pstd}
 {cmd:stpiece} is a wrapper that uses a number of existing Stata routines to estimate piecewise-constant hazard rate models.
@@ -40,7 +40,7 @@ Estimation of this model in Stata is usually a multi-step process, since one mus
 {cmd:stpiece} automates this process.
 
 {pstd}
-{cmd:stpiece} allows you to define the time intervals (time pieces) with the {opt tp} option and then splits the data for. In addition, {cmd:stpiece} will allow you to specify, with the {opt tv} option, variables whose effects you think may be non-proportional, i.e. they may vary between time pieces.
+{cmd:stpiece} allows you to define the time intervals (time pieces) with the {opt tp} option and then splits the data for you. In addition, {cmd:stpiece} will allow you to specify, with the {opt tv} option, variables whose effects you think may be non-proportional, i.e. they may vary between time pieces.
 
 {pstd}
 By default, {cmd:stpiece} will {cmd:{help preserve}} your data before creating the time pieces. This is typically convenient as it leaves your data "as is," thereby avoiding any problems that can arise when you split the spells and then decide to change your outcome variable.  However, it does slow the program down, since the data must be re-split before each model estimation. The {opt nopreserve} option will cause {cmd:stpiece} to change the data. You can then use the {opt presplit} option to avoid having to split the data again.
@@ -61,12 +61,13 @@ The time pieces are listed in the output as {opt _tp#}, where # indexes the time
 {opt tv}{cmd:()} allows you to specify variables whose effects vary between time pieces.
 These variables appear in the output as {it:_stub}_tp#, where {it: stub} is the first four letters of the variable name, and # indexes time pieces sequentially, starting at 1.
 For example, specifying {opt tv}{cmd:(}educat{cmd:)} for a model with four time pieces would result in variables labelled _educ_tp1 - _educ_tp4.
+If two or more variables in {opt tv}{cmd:()} share the same first four letters, their full names are used instead.
 The user must be sensitive to the possibility of variable name conflicts.
 
 {pstd}
 {opt presplit}{cmd:(#)} is useful if the data has already been split and the time pieces have already been defined.
 # specifies how many time pieces exist.
-In this case, the variables identifying the time peices must follow the convention defined by the option {opt tp}.
+In this case, the variables identifying the time pieces must follow the convention defined by the option {opt tp}.
 In other words, the time period dummy variables must be of the form _tp#, starting at _tp1 and increasing sequentially. Note that it is possible to combine {opt tv} with {opt presplit}.
 
 {pstd}
