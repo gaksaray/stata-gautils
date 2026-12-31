@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.0  20mar2017}{...}
+{* *! version 1.0.1  31dec2026}{...}
 {viewerjumpto "Syntax" "purge##syntax"}{...}
 {viewerjumpto "Description" "purge##description"}{...}
 {viewerjumpto "Author" "purge##author"}{...}
