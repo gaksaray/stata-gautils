@@ -1,67 +1,12 @@
-*! version 1.4  17apr2023  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.4.1  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *! Add new variables that are functions of existing variables
-*!
-*! Syntax
-*! ------
-*!   mutate fn varlist, fnopts Label(label_string, [upper | lower | proper])
-*!
-*!   fn is one of:
-*!     sq for square
-*!     sqrt for square root
-*!     ln or log for logarithm
-*!     e or exp for exponentiation
-*!
-*!   fn can be also written in the form of Fn or FN (for example Sq or SQ for
-*!   square). The newly created variables will be named accordingly. For example,
-*!   if fn=sq, new variables will be named varlistsq; whereas if fn=Sq, they
-*!   will be named varlistSq. By default, when fn = {sq|sqrt} mutate creates
-*!   varlistfn; when fn=ln it creates lnvarlist, and when fn=exp it creates
-*!   e_varlist.
-*!
-*!   fnopts:
-*!     for fn=sq
-*!       [, scale(integers)]
-*!     where
-*!       scale divides the squared term by 10 to the power of x.
-*!
-*!     for fn = ln or log (synonyms)
-*!       [, PREMultiply(reals or missings) PREAdd(reals or missings)]
-*!     where
-*!       premultiply multiplies by x before taking the log.
-*!       preadd adds x before taking the log
-*!
-*!     for fn = sqrt and fn = exp, there are currently no options.
-*!   
-*!   Function options can take as many numbers as the number of variables in
-*!   varlist. For example, if there are 4 variables to mutate sq, you can
-*!   specify scale(2 . 3), in which case the first squared term will be scaled
-*!   by 10^2, the second squared term will be scaled by 10^0=1 (default), and
-*!   the rest of the squared terms will be scaled by 10^3.
-*!   
-*!   label_string is an expression of label added to created variables
-*!   It can include special symbols to be replaced as follows:
-*!     @ - label of mutated (original) variable
-*!         This can be manipulated by one of upper, lower, or proper options
-*!         (see help f_strupper)
-*!     # - first option (scale when fn=sq; premultiply when fn=ln or =log)
-*!     % - second option (10^scale when fn=sq; preadd when fn=ln or log)
-*!
-*!   If label option is not specified, mutate uses variable names (along with
-*!   the actual formula used) to label new variables.
-*!
-*! Examples
-*! --------
-*!   sysuse auto, clear
-*!   local varlist "price trunk weight length"
-*!   keep `varlist'
-*!   mutate sq   `varlist', scale(3 . 2)
-*!   mutate ln   `varlist', prem(. . 10) prea(250.5 1 .) l(Ln(@), lower)
-*!   mutate log  `varlist', prem(. . 10) prea(250.5 1 .) l(Log @, proper)
-*!   mutate sqrt `varlist'
-*!   mutate exp  `varlist'
 *!
 *! Changelog
 *! ---------
+*!   [1.4.1]
+*!     Bug fix: label option of mutate sqrt was leaving labels blank.
+*!     Bug fix: scale option ending with a missing value was creating variables
+*!     with all missing values.
 *!   [1.4]
 *!     Added label option. Allowed variations of fn to name new variables.
 *!   [1.3.1]
@@ -139,7 +84,7 @@ program define _mutate_sq
         if "`scale_i'" == "" {
             local scale_i "`lastscale'"
         }
-        else if "`scale_i'" == "." {
+        if "`scale_i'" == "." {
             local scale_i = `def_scale'
         }
         
@@ -181,7 +126,7 @@ program define _mutate_sqrt
             _parse_label `label'
             _mutate_label `var', ///
                 labstr(`r(labstr)') strmode(`r(strmode)')
-            label variable `var'`fn' "`r(varlab)'"
+            label variable `var'`fn' "`r(label)'"
         }
         else {
             label variable `var'`fn' "sqrt(`var')"

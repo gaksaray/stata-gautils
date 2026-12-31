@@ -75,7 +75,7 @@
 {help maxvarlen}: module to calculate maximum character length of list of variables
 
 {phang}
-{stata which mutate:mutate}: module to add new variables that are functions of existing variables
+{help mutate}: module to add new variables that are functions of existing variables
 
 {phang}
 {help parsefile}: module to parse the path, file name, and extension from the using modifier

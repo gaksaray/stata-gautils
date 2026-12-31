@@ -46,6 +46,7 @@ f l/labado.sthlp
 f m/maxvarlen.ado
 f m/maxvarlen.sthlp
 f m/mutate.ado
+f m/mutate.sthlp
 f p/parsefile.ado
 f p/parsefile.sthlp
 f p/purge.ado
