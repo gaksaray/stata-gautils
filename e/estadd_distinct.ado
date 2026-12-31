@@ -11,7 +11,7 @@
 *!   eststo clear
 *!   eststo: regress price mpg
 *!   eststo: regress price mpg i.foreign
-*!   estadd ndistinct rep78, name(rep): est1 est2 // or simply use * wildcard
+*!   estadd distinct rep78, name(rep): est1 est2 // or simply use * wildcard
 *!   esttab, nobase scalars(N N_rep)
 
 capture program drop estadd_distinct
