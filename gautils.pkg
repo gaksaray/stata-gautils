@@ -28,6 +28,7 @@ f e/erefcat.ado
 f e/erefcat.sthlp
 f e/estadd_distinct.ado
 f e/estcorr.ado
+f e/estcorr.sthlp
 f f/fragtextab.ado
 f f/fragtextab.sthlp
 f f/frappend.ado

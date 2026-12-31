@@ -45,7 +45,7 @@
 {stata which estadd_distinct:estadd_distinct}: module to add estout scalar for the number of distinct values
 
 {phang}
-{stata which estcorr:estcorr}: module to post correlations in sequential manner
+{help estcorr}: module to post correlations in sequential manner
 
 {phang}
 {help fragtextab}: module to fragmentize a LaTeX table

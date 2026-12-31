@@ -1,41 +1,18 @@
-*! version 1.0.1  11jan2023  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.0.2  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *! Post correlations in sequential manner
-*! 
-*! Description
-*! -----------
-*!   This module is a wrapper for estpost correlate. It saves correlations
-*!   in a sequential manner such that the output is a lower triangular
-*!   matrix. Furthermore, it has the ability to group correlations into
-*!   two groups so that a wide correlations table can be divided into two
-*!   narrower tables, which can then be combined into a one long table.
-*!   It also returns two macros, r(coeflabels) and r(mnumbers), that can be
-*!   used as arguments in esttab (or estout) to automatically label
-*!   coefficients and number columns.
-*! 
+*!
 *! Dependencies
 *! ------------
 *!   ssc install estout
-*! 
-*! Syntax
-*! ------
-*!   estcorr varlist [if] [, PREfix(name) {split | splitat(#)} LISTwise eststo_options]
-*! 
-*! Example
-*! -------
-*!   sysuse auto, clear
-*!   eststo clear
-*!   local varlist "price mpg rep78 headroom trunk weight length"
-*!   estcorr `varlist', split
-*!   eststo dir
-*!   esttab estPt1*, nogaps compress
-*!   esttab estPt2*, nogaps compress
-*!   
-*!   local varlist "price mpg rep78 headroom trunk weight length"
-*!   estcorr `varlist', pre(cor) splitat(4) listwise qui
-*!   eststo dir
-*!   esttab corPt1*, nogaps compress
-*!   esttab corPt2*, nogaps compress
-    
+*!
+*! Changelog
+*! ---------
+*!   [1.0.2]
+*!     - Bug fix: listwise was not applied correctly when combined with an if
+*!       expression including |.
+*!     - Bug fix: using quotes in if expression with listwise was causing an
+*!       error.
+
 capture program drop estcorr
 program estcorr, rclass
     version 12
@@ -77,14 +54,9 @@ program estcorr, rclass
     if "`listwise'" != "" | "`casewise'" != "" {
         local lwvars = subinstr(stritrim("`varlist'"), " ", ", ", .)
         tempname lwsample
-        qui generate `lwsample' = 1 if !missing(`lwvars')
-        
-        if "`if'" != "" {
-            local if "`if' & `lwsample' == 1"
-        }
-        else {
-            local if "if `lwsample' == 1"
-        }
+        qui generate `lwsample' = 1 `if'
+        qui replace `lwsample' = . if missing(`lwvars')
+        local if "if `lwsample' == 1"
     }
     
     // Part I:
