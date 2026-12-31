@@ -1,4 +1,4 @@
-*! version 1.0  28jul2021  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.0.1  31dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *! Returns dcolumn and %fmt formatting from matrices in stored estimates
 *! 
 *! Syntax
@@ -48,8 +48,9 @@ program dcols, rclass
     ;
     #delimit cr
         
-    // save name of stored result
-    local storedest = e(_estimates_name)
+    // active results are restored when program ends
+    tempname hold
+    _estimates hold `hold', restore nullok
     
     // if estimates option is not specified, loop over all estimates
     if "`estimates'" == "" {
@@ -107,12 +108,8 @@ program dcols, rclass
         }
     }
     if _rc != 0 {
-        qui estimates restore `storedest'
         exit _rc
     }
-    
-    // restore stored estimate
-    qui estimates restore `storedest'
     
     // return dcolumn and format
     return local dcols = "`dcols'"

@@ -6,7 +6,7 @@ d {cmd:dcols} returns dcolumn and %fmt specifications to be used along with esto
 d package for producing LaTeX tables. It is used to produce pretty tables with
 d dcolumn LaTeX package.
 d
-d Distribution-Date: 20210728
+d Distribution-Date: 20261231
 d
 d Author: Gorkem Aksaray, Trinity College Dublin
 d Support: aksarayg@tcd.ie
