@@ -1,4 +1,4 @@
-*! version 1.5.1  06apr2021  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.5.2  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 
 capture program drop reshape2l
 program reshape2l
@@ -52,10 +52,10 @@ program reshape2l
 				local r = real("`w'")
 				
 				// add r to jlist
-				local jlist = "`jlist'" + " `r' "
+				local jlist "`jlist' `r' "
 				
 				// calculate range of r
-				if `n' == 1 & `passcount' == 1 { //record r as is in the first pass
+				if `passcount' == 1 { //record r as is in the first pass
 					local min = `r'
 					local max = `r'
 				}
@@ -87,7 +87,7 @@ program reshape2l
 	* Get the list of `n'th variable of all stubs
 	forvalues n = `min'/`max' {
 		foreach stub of local stublist {
-			capture confirm variable `stub'`n'
+			capture confirm variable `stub'`n', exact
 			if !_rc {
 				local vars`n' `vars`n'' `stub'`n'
 			}
@@ -118,7 +118,7 @@ program reshape2l
 		
 		* Delete the number after `stub'
 		foreach stub of local stublist {
-			capture confirm variable `stub'`n'
+			capture confirm variable `stub'`n', exact
 			if !_rc {
 				rename `stub'`n' `stub'
 			}
@@ -128,7 +128,8 @@ program reshape2l
 		if "`j'" == "" {
 			local j _j
 		}
-		generate `j' = `n'
+		generate double `j' = `n'
+		qui compress `j'
 		
 		* Build `files' for concentation
 		tempfile temp

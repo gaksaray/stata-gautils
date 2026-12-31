@@ -4,6 +4,8 @@
 
 `reshape2l` is similar to [`reshape long`](https://www.stata.com/help.cgi?reshape) but significantly faster, especially for large (and wide) datasets where memory requirement gets very high and `reshape long` becomes very slow. It achieves faster speeds by relying on secondary storage rather than memory. The speed gain of `reshape2l` over `reshape long` increases with size and width of the dataset as well as read and write speed of storage device where the [STATATMP](https://www.stata.com/support/faqs/data-management/statatmp-environment-variable/) folder resides.
 
+Since the 04oct2023 update of Stata 18, `reshape long` also has a `favor(speed)` option, which is faster than `reshape2l` at the cost of using more memory. `reshape2l` remains useful in earlier versions of Stata.
+
 ## Test
 
 You can compare the speed of `reshape2l` against `reshape long`:

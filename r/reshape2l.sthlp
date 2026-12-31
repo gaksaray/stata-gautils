@@ -1,5 +1,5 @@
 {smcl}
-{* v1.5.1  06apr2021}{...}
+{* v1.5.2  30dec2026}{...}
 {viewerjumpto "Syntax" "reshape2l##syntax"}{...}
 {viewerjumpto "Description" "reshape2l##description"}{...}
 {viewerjumpto "Options" "reshape2l##options"}{...}
@@ -38,6 +38,10 @@ It is primarily used in situations where {it:stubnames} are followed by numeric 
 It achieves faster speeds by relying on secondary storage rather than memory.
 The speed gain of {cmd:reshape2l} over {cmd:reshape long} increases with size and width of the dataset as well as read and write speed of storage device where the
 {browse "https://www.stata.com/support/faqs/data-management/statatmp-environment-variable/":STATATMP} folder resides.
+
+{pstd}
+Since the 04oct2023 update of Stata 18, {cmd:reshape long} also has a {cmd:favor(speed)} option, which is faster than {cmd:reshape2l} at the cost of using more memory.
+{cmd:reshape2l} remains useful in earlier versions of Stata.
 
 
 {marker options}{...}

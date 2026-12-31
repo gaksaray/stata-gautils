@@ -55,7 +55,6 @@ f r/regpred.ado
 f r/regpred.sthlp
 f r/reshape2l.ado
 f r/reshape2l.sthlp
-F r/test.do
 f s/stpiece2.ado
 f s/stpiece2.sthlp
 f s/styletextab.ado

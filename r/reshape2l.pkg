@@ -7,11 +7,10 @@ d which is often the case for raw panel datasets.
 d
 d KW: reshape long
 d
-d Distribution-Date: 20210406
+d Distribution-Date: 20261230
 d
 d Author: Gorkem Aksaray, Trinity College Dublin
 d Support: aksarayg@tcd.ie
 d
 f reshape2l.ado
 f reshape2l.sthlp
-F test.do
