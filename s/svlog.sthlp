@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.3  21may2023  Gorkem Aksaray <aksarayg@tcd.ie>}{...}
+{* *! version 0.1.4  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>}{...}
 {viewerjumpto "Syntax" "svlog##syntax"}{...}
 {viewerjumpto "Description" "svlog##description"}{...}
 {viewerjumpto "Remarks" "svlog##remarks"}{...}
@@ -35,7 +35,7 @@
 {synopthdr}
 {synoptline}
 {* syntab:tab}{...}
-{synopt:[{opt no}]{opt dt}}do not add date and time to log filename; {opt td} is default{p_end}
+{synopt:[{opt no}]{opt dt}}do not add date and time to log filename; {opt dt} is default{p_end}
 {synopt:[{opt no}]{opt un}}do not add username (provided by the operating system) of the user currently using Stata to log filename; {opt un} is default{p_end}
 {synopt:{opt clear}}run {opt svlog clear} before opening log file{p_end}
 {synopt:{opt dir(subdirectory)}}locate and save /logs/ folder within the subdirectory{p_end}
@@ -57,7 +57,8 @@ to ./logs/ (or optionally {it:subdirectory}/logs/) folder.
 {cmd:svlog close} closes the current log named _current_log.
 
 {pstd}
-{cmd:svlog clear} clears the /logs/ folder from the log files with names including {it:script_name}.
+{cmd:svlog clear} deletes the logs of {it:script_name} from the /logs/ folder.
+Logs of other scripts with similar names are not deleted.
 If {it:script_name} is omitted, it deletes all logs in the /logs/ (or {it:subdirectory}/logs/) folder.
 
 

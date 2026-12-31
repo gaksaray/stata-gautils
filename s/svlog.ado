@@ -1,4 +1,4 @@
-*! version 0.1.3  21may2023  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 0.1.4  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 
 capture program drop svlog
 program define svlog
@@ -42,6 +42,10 @@ program _logclear
     
     local filelist : dir "`logdir'/" files "`script'*.smcl", respectcase
     foreach file of local filelist {
+        // keep logs of other scripts whose names start with `script'
+        local rest = substr("`file'", strlen("`script'") + 1, .)
+        if "`script'" != "" & !inlist("`rest'", ".smcl", "_`c(username)'.smcl") ///
+            & !regexm("`rest'", "^_[0-9]+-[0-9]+-[0-9]+_[0-9]+\.[0-9]+\.[0-9]+") continue
         erase "`logdir'/`file'"
     }
 end
@@ -59,7 +63,7 @@ program _log, rclass
         local logdir `"`dir'/logs"'
     }
     
-    capture mkdir `logdir'
+    capture mkdir "`logdir'"
     
     if "`clear'" != "" {
         _logclear `script', dir(`dir')
