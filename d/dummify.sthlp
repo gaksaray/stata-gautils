@@ -1,5 +1,5 @@
 {smcl}
-{* version 1.0.0  10jun2026  Gorkem Aksaray <aksarayg@tcd.ie>}{...}
+{* version 1.0.1  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>}{...}
 {viewerjumpto "Syntax" "dummify##syntax"}{...}
 {viewerjumpto "Description" "dummify##description"}{...}
 {viewerjumpto "Options" "dummify##options"}{...}

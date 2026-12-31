@@ -1,8 +1,10 @@
-*! version 1.0.0  10jun2026  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.0.1  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 *! Create indicator variables with automatic variable labels
 *!
 *! Changelog
 *! ---------
+*!   [1.0.1]
+*!     - Bug fix: invalid order options were leaving the new variables behind.
 *!   [1.0.0]
 *!     - Initial public release.
 
@@ -91,7 +93,7 @@ program dummify, rclass
         if "`l'" == "`baselevel'" continue
         capture confirm new variable `stub'`l'
         if _rc {
-            di as err "cannot create variable {bf:`stub'`l''}: the name is invalid or already in use"
+            di as err "cannot create variable {bf:`stub'`l'}: the name is invalid or already in use"
             exit _rc
         }
     }
@@ -130,6 +132,15 @@ program dummify, rclass
     if "`stublist'" == "" {
         di as err "no indicator variables were created"
         exit 198
+    }
+
+    // Position the new variables; drop them if the order options are invalid
+    if `"`options'"' == "" local options "after(`varlist')"
+    capture noisily order `stublist', `options'
+    if _rc {
+        local rc = _rc
+        drop `stublist'
+        exit `rc'
     }
 
     // Summary of what was created. Columns auto-size to their contents and
@@ -202,13 +213,6 @@ program dummify, rclass
         else {
             di as txt %`w_val's "`l'" " {c |} " %-`w_ind's "`ind'"
         }
-    }
-
-    if `"`options'"' != "" {
-        order `stublist', `options'
-    }
-    else {
-        order `stublist', after(`varlist')
     }
 
     if "`baselevel'" != "" {
