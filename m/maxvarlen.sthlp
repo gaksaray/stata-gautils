@@ -1,5 +1,5 @@
 {smcl}
-{* version 1.0  07feb2021}{...}
+{* version 1.1  09jul2021}{...}
 {viewerjumpto "Syntax" "maxvarlen##syntax"}{...}
 {viewerjumpto "Description" "maxvarlen##description"}{...}
 {viewerjumpto "Stored results" "maxvarlen##results"}{...}
@@ -12,7 +12,7 @@
 {title:Title}
 
 {phang}
-{bf:maxvarlen} {hline 2} Calculate maximum character length of variables names or labels
+{bf:maxvarlen} {hline 2} Calculate maximum character length of variable names or labels
 
 
 {marker syntax}{...}
@@ -26,7 +26,7 @@
 {title:Description}
 
 {pstd}
-{cmd:maxvarlen} calcualates and saves the maximum character length of names
+{cmd:maxvarlen} calculates and saves the maximum character length of names
 of variables specified in {varlist}, or of their labels if {opt labels} is
 specified.
 
