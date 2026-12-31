@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.5.0  28may2026}{...}
+{* *! version 1.5.2  18jun2026}{...}
 {viewerjumpto "Syntax" "styletextab##syntax"}{...}
 {viewerjumpto "Description" "styletextab##description"}{...}
 {viewerjumpto "Options" "styletextab##options"}{...}
@@ -151,7 +151,7 @@ to make the {it:table} environment (if {cmd:tableonly} is specified) or the {it:
 directly compilable on its own.
 
 {pmore}
-{cmd:standalone} is the default default mode for {cmd:tableonly} and {cmd:fragment} unless {cmd:nostandalone} is specified.
+{cmd:standalone} is the default mode for {cmd:tableonly} and {cmd:fragment} unless {cmd:nostandalone} is specified.
 If the resulting .tex file is included in a LaTeX document via {bf:\input} macro,
 the {bf:standalone} package must be loaded in that document's preamble via {bf:\usepackage{standalone}}.
 
@@ -162,7 +162,7 @@ the {bf:standalone} package must be loaded in that document's preamble via {bf:\
 {cmd:label(}{it:marker}{cmd:)} adds an additional line right after {bf:\caption} with {bf:\label} macro specifying the label marker for the table. This is used for cross-referencing the table within a LaTeX document.
 
 {phang}
-{cmd:lscape} invokes LaTeX's {bf:pdflscape} package to wrap the table in a landscape layout. This makes it easier to view tables that are too wide to fit in a portait page (for example, a regression comparison table with more than 5-6 models).
+{cmd:lscape} invokes LaTeX's {bf:pdflscape} package to wrap the table in a landscape layout. This makes it easier to view tables that are too wide to fit in a portrait page (for example, a regression comparison table with more than 5-6 models).
 
 {marker usepackage}{...}
 {phang}
