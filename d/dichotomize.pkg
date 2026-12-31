@@ -5,7 +5,7 @@ d {cmd:dichotomize} creates a binary variable out of a numeric variable. It can
 d flexibly specify the values to be mapped to 1, label and orders the created
 d binary variable in a single line.
 d
-d Distribution-Date: 20210209
+d Distribution-Date: 20261230
 d
 d Author: Gorkem Aksaray, Trinity College Dublin
 d Support: aksarayg@tcd.ie

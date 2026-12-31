@@ -1,4 +1,4 @@
-*! version 1.2  10jul2021  Gorkem Aksaray <aksarayg@tcd.ie>
+*! version 1.2.1  30dec2026  Gorkem Aksaray <aksarayg@tcd.ie>
 
 capture program drop dichotomize
 program dichotomize
@@ -10,7 +10,7 @@ program dichotomize
     [
 	INlist(numlist) leq(numlist min=1 max=1) geq(numlist min=1 max=1)
 	LABel(string)
-	first last after(varname) before(varname)
+	first last After(varname) Before(varname)
     ]
     ;
 	#delimit cr
@@ -77,11 +77,11 @@ program dichotomize
 		exit 198
 	}
 	if "`after'" != "" & "`first'" != "" {
-		di as err "before() may not be combined with after"
+		di as err "after() may not be combined with first"
 		exit 198
 	}
 	if "`after'" != "" & "`last'" != "" {
-		di as err "before() may not be combined with after"
+		di as err "after() may not be combined with last"
 		exit 198
 	}
 	if "`first'" != "" & "`last'" != "" {

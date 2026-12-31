@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.2  10jul2021}{...}
+{* *! version 1.2.1  30dec2026}{...}
 {viewerjumpto "Syntax" "dichotomize##syntax"}{...}
 {viewerjumpto "Description" "dichotomize##description"}{...}
 {viewerjumpto "Options" "dichotomize##options"}{...}
@@ -92,12 +92,12 @@ The default behavior is to place the new variables right after the original vari
 {marker examples}{...}
 {title:Examples}
 
-{phang2}{cmd:. sysuse webauto}{p_end}
-{phang2}{cmd:. dichotomize mpg, inlist(25/41) generate(mpg_hi) label("High milage")}{p_end}
-{phang2}{cmd:. dichotomize mpg, leq(25) gen(mpg_low) lab("Low milage")}{p_end}
-{phang2}{cmd:. dichotomize mpg, leq(25) geq(20) gen(mpg_mid) lab("Mid milage")}{p_end}
-{phang2}{cmd:. dichotomize mpg, leq(15) geq(35) gen(mpg_ext) lab("Too low-high milage")}{p_end}
-{phang2}{cmd:. dichotomize mpg, in(15 17) geq(35) leq(35) gen(mpg_cherry) lab("Cherry-picked milage") before(trunk)}{p_end}
+{phang2}{cmd:. sysuse auto, clear}{p_end}
+{phang2}{cmd:. dichotomize mpg, inlist(25/41) generate(mpg_hi) label("High mileage")}{p_end}
+{phang2}{cmd:. dichotomize mpg, leq(25) gen(mpg_low) lab("Low mileage")}{p_end}
+{phang2}{cmd:. dichotomize mpg, leq(25) geq(20) gen(mpg_mid) lab("Mid mileage")}{p_end}
+{phang2}{cmd:. dichotomize mpg, leq(15) geq(35) gen(mpg_ext) lab("Too low-high mileage")}{p_end}
+{phang2}{cmd:. dichotomize mpg, in(15 17) geq(35) leq(35) gen(mpg_cherry) lab("Cherry-picked mileage") before(trunk)}{p_end}
 
 {marker author}{...}
 {title:Author}
