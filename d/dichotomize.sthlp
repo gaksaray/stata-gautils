@@ -40,8 +40,8 @@
 {synoptset 16}{...}
 {synopthdr:placement}
 {synoptline}
-{synopt :{opt first}}place the new variable to beginning of dataset{p_end}
-{synopt :{opt last}}place the new variable to end of dataset{p_end}
+{synopt :{opt first}}place the new variable at beginning of dataset{p_end}
+{synopt :{opt last}}place the new variable at end of dataset{p_end}
 {synopt :{opth b:efore(varname)}}place the new variable before {it:varname}{p_end}
 {synopt :{opth a:fter(varname)}}place the new variable after {it:varname}{p_end}
 {synoptline}
@@ -65,7 +65,7 @@ The rest of the values will be automatically converted to 0.
 
 {phang}
 {opt leq(#)} and {opt geq(#)} specify the range of the values of the variable to be converted to 1, respectively as "less than or equal to" and "greater than or equal to".
-When used together, if the number specified in {opt leq(#)} is less than the number of specified in {opt geq(#)}, then the ranges are non-overlapping and thus both are converted to 1.
+When used together, if the number specified in {opt leq(#)} is less than the number specified in {opt geq(#)}, then the ranges are non-overlapping and thus both are converted to 1.
 If, on the other hand, the number specified in {opt leq(#)} is greater than the number specified in {opt geq(#)}, the overlapping range is converted to 1
 (i.e., inrange({it:z},{it:a},{it:b}) where {it:a} is set by {opt geq(a)} and {it:b} is set by {opt leq(b)}). 
 
@@ -76,17 +76,17 @@ If, on the other hand, the number specified in {opt leq(#)} is greater than the 
 {opth generate(newvar)} specifies the name of the created binary variable.
 
 {phang}
-{opt first} places the new variable to the beginning of the dataset.
+{opt first} places the new variable at the beginning of the dataset.
 
 {phang}
-{opt last} places the new variable to the end of the dataset.
+{opt last} places the new variable at the end of the dataset.
 
 {phang}
 {opth before(varname)} places the new variable before {it:varname}.
 
 {phang}
 {opth after(varname)} places the new variable after {it:varname}.
-The default behavior is to place the new variables right after the original variable.
+The default behavior is to place the new variable right after the original variable.
 
 
 {marker examples}{...}

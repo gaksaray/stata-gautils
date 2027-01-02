@@ -3,7 +3,6 @@
 {viewerjumpto "Syntax" "frapply##syntax"}{...}
 {viewerjumpto "Description" "frapply##description"}{...}
 {viewerjumpto "Options" "frapply##options"}{...}
-{viewerjumpto "Stored results" "frapply##results"}{...}
 {viewerjumpto "Examples" "frapply##examples"}{...}
 {viewerjumpto "Remarks" "frapply##remarks"}{...}
 {viewerjumpto "Stored results" "frapply##results"}{...}

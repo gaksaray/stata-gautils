@@ -176,7 +176,7 @@ the {bf:standalone} package must be loaded in that document's preamble via {bf:\
 
 {phang2}
 {opt opt(optlist)} specifies the set of options for the LaTeX package loaded.
-{opt opts()} is the multiline version of {cmd:opt()}, putting each option to its own line,
+{opt opts()} is the multiline version of {cmd:opt()}, putting each option on its own line,
 which is useful for quickly commenting and uncommenting distinct options to observe their effects.
 
 {phang2}

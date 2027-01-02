@@ -18,7 +18,7 @@
 {title:Syntax}
 
 {p 8}
-{cmd: eps2pdf}[{it:filename(s)}, {opt dir:ectory(directory)}]
+{cmd: eps2pdf} [{it:filename(s)}, {opt dir:ectory(directory)}]
 
 
 {marker description}{...}

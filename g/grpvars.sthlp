@@ -85,7 +85,7 @@ table. This enables one to more easily narrate the variable selection process.
 specified, to be used in {help estout##refcat:estout}.
 
 {pstd}
-{cmd:grpvars} by itself creates (or overwrites to) a variable group. {opt name}
+{cmd:grpvars} by itself creates (or overwrites) a variable group. {opt name}
 option is required.
 
 {pstd}
@@ -95,7 +95,7 @@ A group is dropped if all of its variables are removed.
 {pstd}
 {cmd:grpvars replace} replaces either a variable, or a sequence of multiple
 variables, with the specified variables. Parentheses are not required, except
-if a sequence of variables are to be replaced.
+if a sequence of variables is to be replaced.
 
 {pstd}
 {cmd:grpvars list} lists the variables inside the group specified by the
@@ -103,7 +103,7 @@ if a sequence of variables are to be replaced.
 all variable groups.
 
 {pstd}
-{cmd:grpvars drop} drop the group specified by the {opt name} option. If
+{cmd:grpvars drop} drops the group specified by the {opt name} option. If
 {opt name} option is omitted, it drops all groups, i.e., triggers
 {cmd:grpvars clear} command.
 
@@ -133,7 +133,7 @@ Needless to say, {cmd:vl set} or {cmd:vl rebuild} must be run before running
 {cmd:title(}{it:string}{cmd:)} specifies a title for the variable group.
 The title is added to the $refcat global macro, which includes the first
 variable in variable group and the specified title. For example, a variable
-group that consists {it: var1 var2 var3} with title {it: Title} is going to
+group that consists of {it: var1 var2 var3} with title {it: Title} is going to
 be represented as {it: var1 "Title"} in $refcat.
 
 {pstd}
@@ -243,7 +243,7 @@ groups, {cmd:weight} and {cmd:length} would have been added to all of them.
 
 {pstd}
 {cmd:grpvars} maintains three global macros, in addition to those created for
-inividual variable groups. {cmd:$vargroups} contains a list of all variable
+individual variable groups. {cmd:$vargroups} contains a list of all variable
 groups defined. {cmd:$refcat} contains the list of titles, if {opt title}
 option was set. {cmd:$refcat_groups}, for internal use, contains the names of the
 groups that the titles in {cmd:$refcat} belong to.
